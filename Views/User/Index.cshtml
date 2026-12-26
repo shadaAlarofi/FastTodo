@@ -1,0 +1,58 @@
+﻿@model IEnumerable<FastTodo.Models.TaskItem>
+@{
+    Layout = "~/Views/Shared/UserLayout.cshtml";
+}
+
+
+
+<div class="tasks-page">
+
+    <div class="tasks-header">
+        <h2>My Tasks</h2>
+        <a asp-action="Create" class="btn-create-task">
+            <i class="fa fa-plus"></i> New Task
+        </a>
+    </div>
+
+    <div class="tasks-grid">
+        @foreach (var task in Model)
+        {
+            <div class="task-card">
+                <div class="task-card-header">
+                    <h4>@task.Title</h4>
+
+                    <span class="status-badge status-@task.Status.ToString().ToLower()">
+                        @task.Status
+                    </span>
+                </div>
+
+                <div class="task-card-body">
+                    <span class="priority-badge priority-@task.Priority.ToString().ToLower()">
+                        @task.Priority Priority
+                    </span>
+                </div>
+
+                <div class="task-card-actions">
+                    <a asp-action="Details" asp-route-id="@task.TaskId" title="Details">
+                       <i class="fa-solid fa-eye"></i>
+                    </a>
+
+                    <a asp-action="Edit" asp-route-id="@task.TaskId" title="Edit">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <form asp-action="Delete"
+                          asp-route-id="@task.TaskId"
+                          method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" title="Delete"
+                                onclick="return confirm('Delete this task?')">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+</div>

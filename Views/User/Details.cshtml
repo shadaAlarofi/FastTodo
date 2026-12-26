@@ -1,0 +1,23 @@
+﻿@model FastTodo.Models.TaskItem
+@{
+    Layout = "~/Views/Shared/UserLayout.cshtml";
+}
+
+
+
+<h2 class="task-details-title">Task Details</h2>
+
+<div class="task-details-card">
+    <p><strong>Title:</strong> @Model.Title</p>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Priority:</strong> @Model.Priority</p>
+    <p><strong>Due Date:</strong> @Model.DueDate.ToString("yyyy-MM-dd")</p>
+
+    <a asp-action="Edit" asp-route-id="@Model.TaskId" class="task-details-edit">
+        Edit Task
+    </a>
+</div>
+
+
+

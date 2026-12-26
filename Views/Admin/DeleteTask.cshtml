@@ -1,0 +1,33 @@
+﻿@model FastTodo.Models.TaskItem
+@{
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+
+
+<div class="delete-page">
+    <h2 class="delete-title">Delete Task</h2>
+
+    <div class="delete-card">
+        <p class="delete-text">
+            Are you sure you want to delete
+            <span class="delete-task-name">“@Model.Title”</span>?
+        </p>
+
+        <form method="post" class="delete-actions">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="btn-confirm-delete">
+                <i class="fa-solid fa-trash"></i>
+                Yes, Delete
+            </button>
+
+            <a asp-controller="Admin"
+   asp-action="AllTasks"
+   class="btn-cancel-delete">
+    Cancel
+</a>
+
+        </form>
+    </div>
+</div>

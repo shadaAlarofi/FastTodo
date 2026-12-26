@@ -1,0 +1,33 @@
+﻿@model FastTodo.Models.TaskItem
+
+@{
+    Layout = "~/Views/Shared/UserLayout.cshtml";
+}
+
+<h2 class="task-details-title">Create Task</h2>
+
+<form method="post" asp-action="Create">
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false)
+
+    <label>Title</label>
+    <input asp-for="Title" required />
+
+    <label>Category</label>
+    <input type="text" name="categoryName"
+           placeholder="Enter category name" />
+
+    <label>Description</label>
+    <textarea asp-for="Description"></textarea>
+
+    <label>Priority</label>
+    <select asp-for="Priority"
+            asp-items="Html.GetEnumSelectList<FastTodo.Models.Enums.TaskPriority>()">
+    </select>
+
+    <label>Due Date</label>
+    <input asp-for="DueDate" type="date" required />
+
+    <button type="submit">Create</button>
+</form>

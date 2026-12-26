@@ -1,0 +1,35 @@
+﻿@{
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+
+@{
+
+
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>Hi @ViewBag.AdminName 👋</h1>
+        <p>Welcome back to your admin dashboard</p>
+    </div>
+
+    <div class="admin-cards">
+        <div class="admin-card">
+            <h3>Users</h3>
+            <p>@ViewBag.UserCount</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Tasks</h3>
+            <p>@ViewBag.TaskCount</p>
+        </div>
+    </div>
+
+    <div class="admin-actions">
+        <a href="/Admin/Users">Manage Users</a>
+        <a href="/Admin/AllTasks">View All Tasks</a>
+    </div>
+</div>
+

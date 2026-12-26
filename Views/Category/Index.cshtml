@@ -1,0 +1,61 @@
+﻿@model IEnumerable<FastTodo.Models.Category>
+
+@{
+    ViewData["Title"] = "My Categories";
+    Layout = "~/Views/Shared/UserLayOut.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2 class="text-center">My Categories</h2>
+
+    <!-- Search Bar -->
+    <div class="mb-3">
+        <input type="text"
+               id="categorySearch"
+               class="form-control"
+               placeholder="Search Category..."
+               onkeyup="searchCategories()" />
+    </div>
+
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Category Name</th>
+            </tr>
+        </thead>
+
+        <tbody id="categoryTable">
+
+            @foreach (var category in Model)
+            {
+                <tr data-name="@category.Name">
+                    <td>
+                        <div>@category.Name</div>
+
+                        <a asp-action="Details"
+                           asp-route-id="@category.CategoryId"
+                           class="btn btn-primary btn-sm mt-2">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function searchCategories() {
+        var input = document.getElementById("categorySearch");
+        var filter = input.value.toLowerCase();
+        var rows = document.querySelectorAll("#categoryTable tr");
+
+        rows.forEach(function(row) {
+            var name = row.getAttribute("data-name").toLowerCase();
+
+            row.style.display = name.includes(filter) ? "" : "none";
+        });
+    }
+</script>

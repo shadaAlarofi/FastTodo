@@ -1,0 +1,55 @@
+﻿@using FastTodo.Models.ViewModels
+@model RegisterViewModel
+
+@{
+    Layout = "_Layout";
+}
+
+<h2>Register</h2>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+
+    <div>
+        <label>Username</label>
+        @Html.TextBoxFor(
+            m => m.UserName,
+            new {
+                @class = "form-control",
+                placeholder = "Enter your username"
+            }
+        )
+    </div>
+
+    <div>
+        <label>Email</label>
+        @Html.TextBoxFor(
+            m => m.Email,
+            new {
+                @class = "form-control",
+                placeholder = "Enter your email",
+                type = "email"
+            }
+        )
+    </div>
+
+    <div>
+        <label>Password</label>
+        @Html.PasswordFor(
+            m => m.Password,
+            new {
+                @class = "form-control",
+                placeholder = "Create a password"
+            }
+        )
+    </div>
+
+    <button type="submit">Register</button>
+</form>
+
+<p class="login-hint">
+    Already have an account?
+    <a href="/Home/Login">Log in</a>
+</p>
+
+@Html.ValidationSummary()
