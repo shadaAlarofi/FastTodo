@@ -1,23 +1,73 @@
 ﻿@model FastTodo.Models.TaskItem
+
 @{
     Layout = "~/Views/Shared/UserLayout.cshtml";
+    ViewData["Title"] = "Task Details";
 }
-
-
 
 <h2 class="task-details-title">Task Details</h2>
 
 <div class="task-details-card">
+
     <p><strong>Title:</strong> @Model.Title</p>
     <p><strong>Description:</strong> @Model.Description</p>
     <p><strong>Status:</strong> @Model.Status</p>
     <p><strong>Priority:</strong> @Model.Priority</p>
     <p><strong>Due Date:</strong> @Model.DueDate.ToString("yyyy-MM-dd")</p>
 
-    <a asp-action="Edit" asp-route-id="@Model.TaskId" class="task-details-edit">
+    <a asp-action="Edit"
+       asp-route-id="@Model.TaskId"
+       class="task-details-edit">
         Edit Task
     </a>
+
+    <hr />
+
+    <h3>Share Task</h3>
+
+    <form asp-controller="Collaboration"
+          asp-action="SendInvitation"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="taskId"
+               value="@Model.TaskId" />
+
+        <label for="email">User Email</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               class="form-control"
+               placeholder="Enter user's email"
+               required />
+
+        <button type="submit" class="btn btn-primary mt-2">
+            Share Task
+        </button>
+    </form>
+
+    <hr />
+
+    <a asp-controller="Collaboration"
+       asp-action="SharedTasks"
+       class="btn btn-success">
+        Shared Tasks
+    </a>
+
+    <a asp-controller="Collaboration"
+       asp-action="MyInvitations"
+       class="btn btn-info">
+        My Invitations
+    </a>
+
+    <a asp-controller="Collaboration"
+       asp-action="TaskComments"
+       asp-route-taskId="@Model.TaskId"
+       class="btn btn-info mt-2">
+        View Comments
+    </a>
+
 </div>
-
-
-

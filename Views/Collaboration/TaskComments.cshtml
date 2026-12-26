@@ -1,0 +1,71 @@
+﻿@model IEnumerable<FastTodo.Models.Comment>
+
+@{
+    ViewData["Title"] = "Task Comments";
+
+    Layout = ViewBag.IsAdmin == true
+        ? "~/Views/Shared/AdminLayout.cshtml"
+        : "~/Views/Shared/UserLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2>Task Comments</h2>
+
+    <h5>@ViewBag.TaskTitle</h5>
+
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var comment in Model)
+        {
+            <div class="card p-3 mb-3">
+                <strong>
+                    @(comment.User?.UserName ?? "Unknown User")
+                </strong>
+
+                <p class="mt-2">@comment.Content</p>
+
+                <small class="text-muted">
+                    @comment.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                </small>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-muted">No comments yet.</p>
+    }
+
+    @if (ViewBag.IsAdmin != true)
+    {
+        <form asp-controller="Collaboration"
+              asp-action="AddComment"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="taskId"
+                   value="@ViewBag.TaskId" />
+
+            <textarea name="content"
+                  class="form-control mb-3"
+                  rows="3"
+                  placeholder="Write a comment..."
+                  required></textarea>
+
+            <button type="submit" class="btn btn-primary">
+                Add Comment
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Admin Monitoring Mode - View Only.
+        </div>
+    }
+
+</div>

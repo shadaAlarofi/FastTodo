@@ -1,0 +1,54 @@
+﻿@model IEnumerable<FastTodo.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Manage Sharing Tasks";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2>Manage Sharing Tasks</h2>
+    <p>Monitor all tasks shared between users.</p>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Task Title</th>
+                    <th>Description</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    <tr>
+                        <td>@task.Title</td>
+                        <td>@task.Description</td>
+                        <td>@task.Priority</td>
+                        <td>@task.Status</td>
+                        <td>@task.DueDate.ToShortDateString()</td>
+                        <td>
+                            <a asp-controller="Collaboration"
+                               asp-action="TaskComments"
+                               asp-route-taskId="@task.TaskId"
+                               class="btn btn-primary btn-sm">
+                                View Comments
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No shared tasks available.</p>
+    }
+
+</div>

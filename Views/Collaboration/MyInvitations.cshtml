@@ -1,0 +1,75 @@
+﻿@model IEnumerable<FastTodo.Models.TaskInvitation>
+
+@{
+    ViewData["Title"] = "My Invitations";
+    Layout = "~/Views/Shared/UserLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2>My Invitations</h2>
+    <p>Invitations to join shared tasks.</p>
+
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var invitation in Model)
+        {
+            <div class="card p-3 mb-3">
+
+                <h5>
+                    @(invitation.Task?.Title ?? "Task")
+                </h5>
+
+                <p>
+                    Invited by:
+                    @(invitation.InvitedByUser?.UserName ?? "Unknown User")
+                </p>
+
+                <p>
+                    Date:
+                    @invitation.CreatedAt.ToString("yyyy-MM-dd")
+                </p>
+
+                <div class="d-flex gap-2">
+
+                    <form asp-controller="Collaboration"
+                          asp-action="AcceptInvitation"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@invitation.InvitationId" />
+
+                        <button type="submit" class="btn btn-success">
+                            Accept
+                        </button>
+                    </form>
+
+                    <form asp-controller="Collaboration"
+                          asp-action="RejectInvitation"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@invitation.InvitationId" />
+
+                        <button type="submit" class="btn btn-danger">
+                            Reject
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-muted">You have no pending invitations.</p>
+    }
+
+</div>

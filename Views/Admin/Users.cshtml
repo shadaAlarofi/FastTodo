@@ -1,15 +1,18 @@
 ﻿@model List<User>
+
 @{
     Layout = "~/Views/Shared/AdminLayout.cshtml";
 }
-
 
 <div class="users-page">
     <h2 class="page-title">All Users</h2>
 
     <!-- Search -->
     <div class="users-toolbar">
-        <input type="text" id="userSearch" placeholder="Search users..." class="form-control search-input" />
+        <input type="text"
+               id="userSearch"
+               placeholder="Search users..."
+               class="form-control search-input" />
     </div>
 
     <!-- Table Card -->
@@ -25,6 +28,7 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
+
                 <tbody id="usersTable">
                     @foreach (var u in Model)
                     {
@@ -34,10 +38,13 @@
                             <td>@u.Email</td>
                             <td>@u.CreatedAt.ToShortDateString()</td>
                             <td class="actions">
-                                <a href="/Admin/UserDetails/@u.UserId" class="btn btn-sm btn-outline-primary">
+                                <a href="/Admin/UserDetails/@u.UserId"
+                                   class="btn btn-sm btn-outline-primary">
                                     <i class="fa-solid fa-eye"></i> Details
                                 </a>
-                                <a href="/Admin/DeleteUser/@u.UserId" class="btn btn-sm btn-outline-danger">
+
+                                <a href="/Admin/DeleteUser/@u.UserId"
+                                   class="btn btn-sm btn-outline-danger">
                                     <i class="fa-solid fa-trash"></i>
                                 </a>
                             </td>
@@ -48,3 +55,30 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById("userSearch").addEventListener("input", function () {
+
+        var searchValue = this.value.toLowerCase().trim();
+
+        var rows = document.querySelectorAll("#usersTable tr");
+
+        rows.forEach(function (row) {
+
+            var username = row.cells[1].textContent.toLowerCase();
+            var email = row.cells[2].textContent.toLowerCase();
+
+            if (username.includes(searchValue) ||
+                email.includes(searchValue)) {
+
+                row.style.display = "";
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+        });
+
+    });
+</script>

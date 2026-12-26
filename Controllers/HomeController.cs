@@ -81,7 +81,6 @@ public class HomeController : Controller
     {
         return View();
     }
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Login(LoginViewModel model)
@@ -117,6 +116,7 @@ public class HomeController : Controller
         return View(model);
 
     }
+
 
     // ================= LOGOUT =================
     public IActionResult Logout()

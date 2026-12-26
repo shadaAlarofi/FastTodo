@@ -124,9 +124,31 @@
 
             else if (userId != null)
             {
-                <li><a href="/User/Index">My Tasks</a></li>
-                <li><a href="/Category/Index">Manage Categories</a></li>
-                <li><a href="/Home/Logout">Sign out</a></li>
+                <li>
+                    <a href="/User/Index">My Tasks</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Category" asp-action="Index">
+                        Manage Categories
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Collaboration" asp-action="SharedTasks">
+                        Shared Tasks
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Collaboration" asp-action="MyInvitations">
+                        My Invitations
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/Home/Logout">Sign out</a>
+                </li>
             }
 
         </ul>
