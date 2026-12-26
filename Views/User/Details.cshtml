@@ -1,23 +1,19 @@
-﻿@model FastTodo.Models.TaskItem
+@model TaskItem
 @{
-    Layout = "~/Views/Shared/UserLayout.cshtml";
+    ViewData["Title"] = "Task Details";
 }
-
-
-
-<h2 class="task-details-title">Task Details</h2>
-
-<div class="task-details-card">
-    <p><strong>Title:</strong> @Model.Title</p>
-    <p><strong>Description:</strong> @Model.Description</p>
-    <p><strong>Status:</strong> @Model.Status</p>
-    <p><strong>Priority:</strong> @Model.Priority</p>
-    <p><strong>Due Date:</strong> @Model.DueDate.ToString("yyyy-MM-dd")</p>
-
-    <a asp-action="Edit" asp-route-id="@Model.TaskId" class="task-details-edit">
-        Edit Task
-    </a>
-</div>
-
-
-
+<section class="panel narrow">
+    <h1>@Model.Title</h1>
+    <p class="badges"><partial name="_TaskBadges" /></p>
+    <p class="description">@(Model.Description == "" ? L["No description"].Value : Model.Description)</p>
+    <dl class="facts">
+        <dt>@L["Category"]</dt><dd>@(Model.Category?.Name ?? L["None"].Value)</dd>
+        <dt>@L["Due date"]</dt><dd>@Model.DueDate.ToString("yyyy-MM-dd")</dd>
+        <dt>@L["Created"]</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+        <dt>@L["Last update"]</dt><dd>@Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+    </dl>
+    <div class="form-actions">
+        <a class="btn-main" asp-action="Edit" asp-route-id="@Model.TaskId">@L["Edit Task"]</a>
+        <a class="btn-quiet" asp-action="Index">@L["Back"]</a>
+    </div>
+</section>

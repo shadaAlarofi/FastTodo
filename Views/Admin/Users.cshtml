@@ -1,50 +1,32 @@
-﻿@model List<User>
+@model PagedList<UserViewModel>
 @{
-    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "Users";
+    var search = ViewBag.Search as string;
 }
-
-
-<div class="users-page">
-    <h2 class="page-title">All Users</h2>
-
-    <!-- Search -->
-    <div class="users-toolbar">
-        <input type="text" id="userSearch" placeholder="Search users..." class="form-control search-input" />
-    </div>
-
-    <!-- Table Card -->
-    <div class="card users-card">
-        <div class="card-body">
-            <table class="table users-table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Created At</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="usersTable">
-                    @foreach (var u in Model)
-                    {
-                        <tr>
-                            <td>@u.UserId</td>
-                            <td>@u.UserName</td>
-                            <td>@u.Email</td>
-                            <td>@u.CreatedAt.ToShortDateString()</td>
-                            <td class="actions">
-                                <a href="/Admin/UserDetails/@u.UserId" class="btn btn-sm btn-outline-primary">
-                                    <i class="fa-solid fa-eye"></i> Details
-                                </a>
-                                <a href="/Admin/DeleteUser/@u.UserId" class="btn btn-sm btn-outline-danger">
-                                    <i class="fa-solid fa-trash"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+<header class="page-head"><h1>@L["Users"]</h1><span class="count">@Model.TotalCount</span></header>
+<form method="get" class="filters">
+    <input type="search" name="search" value="@search" placeholder="@L["Search by name or email"]" aria-label="@L["Search"]" />
+    <button class="btn-second">@L["Search"]</button>
+</form>
+<div class="table-box">
+    <table>
+        <thead><tr><th>#</th><th>@L["Username"]</th><th>@L["Email"]</th><th>@L["Tasks"]</th><th>@L["Created"]</th><th>@L["Actions"]</th></tr></thead>
+        <tbody>
+            @foreach (var u in Model.Items)
+            {
+                <tr>
+                    <td>@u.UserId</td>
+                    <td>@u.UserName</td>
+                    <td>@u.Email</td>
+                    <td>@u.TaskCount</td>
+                    <td class="nowrap">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td class="row-actions">
+                        <a class="icon-button" asp-action="UserDetails" asp-route-id="@u.UserId" title="@L["Details"]" aria-label="@L["Details"]"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+                        <a class="icon-button danger" asp-action="DeleteUser" asp-route-id="@u.UserId" title="@L["Delete"]" aria-label="@L["Delete"]"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>
+<partial name="_Pager" model="@(new PagerViewModel(Model.Page, Model.TotalPages, "Users", p => new() { ["search"] = search ?? "", ["page"] = p.ToString() }))" />

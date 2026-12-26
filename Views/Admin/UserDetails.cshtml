@@ -1,78 +1,31 @@
-﻿@model FastTodo.Models.User
-@using FastTodo.Models
-@using FastTodo.Models.Enums
-
+@model User
 @{
-    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "User Details";
 }
-
-
-<div class="user-details-page">
-
-    <div class="page-header">
-        <h2>User Details</h2>
-        <a href="/Admin/Users" class="back-btn">
-            <i class="fa-solid fa-arrow-left"></i> Back
-        </a>
-    </div>
-
-    <div class="details-box">
-        <div class="detail-item">
-            <span>User ID</span>
-            <p>@Model.UserId</p>
-        </div>
-        <div class="detail-item">
-            <span>User Name</span>
-            <p>@Model.UserName</p>
-        </div>
-        <div class="detail-item">
-            <span>Email</span>
-            <p>@Model.Email</p>
-        </div>
-        <div class="detail-item">
-            <span>Created At</span>
-            <p>@Model.CreatedAt</p>
-        </div>
-    </div>
-
-    <h3 class="section-title">User Tasks</h3>
-
-    @if (Model.Tasks == null || !Model.Tasks.Any())
-    {
-        <div class="empty-state">
-            <i class="fa-regular fa-folder-open"></i>
-            <p>No tasks found for this user.</p>
-        </div>
-    }
-    else
-    {
-        <div class="table-wrapper">
-            <table class="table custom-table">
-                <thead>
+<header class="page-head"><h1>@Model.UserName</h1><a class="btn-quiet" asp-action="Users">@L["Back"]</a></header>
+<section class="panel">
+    <dl class="facts">
+        <dt>#</dt><dd>@Model.UserId</dd>
+        <dt>@L["Email"]</dt><dd>@Model.Email</dd>
+        <dt>@L["Created"]</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+        <dt>@L["Tasks"]</dt><dd>@Model.Tasks.Count</dd>
+    </dl>
+</section>
+@if (Model.Tasks.Count > 0)
+{
+    <div class="table-box">
+        <table>
+            <thead><tr><th>@L["Title"]</th><th>@L["Status"]</th><th>@L["Due date"]</th></tr></thead>
+            <tbody>
+                @foreach (var t in Model.Tasks)
+                {
                     <tr>
-                        <th>Title</th>
-                        <th>Status</th>
-                        <th>Created At</th>
+                        <td><a asp-action="TaskDetails" asp-route-id="@t.TaskId">@t.Title</a></td>
+                        <td><partial name="_TaskBadges" model="t" /></td>
+                        <td>@t.DueDate.ToString("yyyy-MM-dd")</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var t in Model.Tasks)
-                    {
-                        <tr>
-                            <td>@t.Title</td>
-                            <td class="status-cell">
-                                @(t.Status == FastTodo.Models.Enums.TaskStatus.Completed
-                                    ? "✔ Completed"
-                                    : t.Status == FastTodo.Models.Enums.TaskStatus.Pending
-                                    ? "⏳ Pending"
-                                    : "📦 Archived")
-                            </td>
-                            <td>@t.CreatedAt.ToShortDateString()</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-
-</div>
+                }
+            </tbody>
+        </table>
+    </div>
+}

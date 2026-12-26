@@ -1,0 +1,18 @@
+@model PagedList<AuditLog>
+@{
+    ViewData["Title"] = "Audit Log";
+    var operation = ViewBag.Operation as string;
+}
+<header class="page-head"><h1>@L["Audit Log"]</h1><span class="count">@Model.TotalCount</span></header>
+<form method="get" class="filters">
+    <select name="operation" aria-label="@L["Operation"]">
+        <option value="">@L["Any operation"]</option>
+        @foreach (string op in ViewBag.Operations)
+        {
+            <option value="@op" selected="@(op == operation)">@L[op]</option>
+        }
+    </select>
+    <button class="btn-second">@L["Apply"]</button>
+</form>
+<partial name="_AuditTable" model="Model.Items" />
+<partial name="_Pager" model="@(new PagerViewModel(Model.Page, Model.TotalPages, "AuditLog", p => new() { ["operation"] = operation ?? "", ["page"] = p.ToString() }))" />

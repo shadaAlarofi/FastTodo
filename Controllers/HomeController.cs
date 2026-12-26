@@ -1,144 +1,156 @@
-﻿using FastTodo.Models;
+using FastTodo.Filters;
+using FastTodo.Models;
 using FastTodo.Models.ViewModels;
+using FastTodo.Resources;
+using FastTodo.Services;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Text;
-using System.Security.Cryptography;
+using Microsoft.Extensions.Localization;
 
-
-public class HomeController : Controller
+namespace FastTodo.Controllers
 {
-
-    private readonly ApplicationDbContext _context;
-    public HomeController(ApplicationDbContext context)
+    public class HomeController : Controller
     {
-        _context = context;
-    }
+        private readonly ApplicationDbContext _context;
+        private readonly PasswordService _passwords;
+        private readonly AuditService _audit;
+        private readonly IStringLocalizer<SharedResource> _text;
 
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult GetStarted()
-    {
-        // لو المستخدم مسجّل دخول
-        if (HttpContext.Session.GetInt32("UserId") != null)
-            return RedirectToAction("Index", "User");
-
-        // لو مش مسجّل
-        return RedirectToAction("Register", "Home");
-    }
-
-
-
-    public IActionResult Register()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Register(RegisterViewModel model)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        // ❌ ممنوع التسجيل بإيميل Admin
-        if (_context.Admins.Any(a => a.Email == model.Email))
+        public HomeController(ApplicationDbContext context, PasswordService passwords, AuditService audit, IStringLocalizer<SharedResource> text)
         {
-            ModelState.AddModelError("", "This email is reserved for admin");
-            return View(model);
+            _context = context;
+            _passwords = passwords;
+            _audit = audit;
+            _text = text;
         }
 
-        if (_context.Users.Any(u => u.Email == model.Email))
+        public IActionResult Index() => View();
+        public IActionResult About() => View();
+        public IActionResult Privacy() => View();
+        public IActionResult AccessDenied() => View();
+
+        // ================= REGISTER =================
+        public IActionResult Register() => View(new RegisterViewModel());
+
+        [HttpPost]
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            ModelState.AddModelError("", "Email already exists");
-            return View(model);
-        }
+            if (!ModelState.IsValid)
+                return View(model);
 
-        var user = new User
-        {
-            UserName = model.UserName,
-            Email = model.Email,
-            PasswordHash = HashPassword(model.Password),
-            CreatedAt = DateTime.Now
-        };
+            var email = Normalize(model.Email);
 
-        _context.Users.Add(user);
-        _context.SaveChanges();
+            // رسالة واحدة للحالتين حتى لا تكشف الصفحة أي بريد يخص مديرًا
+            if (await _context.Admins.AnyAsync(a => a.Email == email) || await _context.Users.AnyAsync(u => u.Email == email))
+            {
+                ModelState.AddModelError(nameof(model.Email), _text["Email already exists"]);
+                return View(model);
+            }
 
-        HttpContext.Session.SetString("Role", "User");
-        HttpContext.Session.SetInt32("UserId", user.UserId);
+            var user = new User
+            {
+                UserName = model.UserName.Trim(),
+                Email = email,
+                PasswordHash = _passwords.Hash(model.Password),
+                CreatedAt = DateTime.Now
+            };
 
-        return RedirectToAction("Index", "User");
-    }
+            _context.Users.Add(user);
+            _audit.Add("Register", nameof(User), null, email, actor: user.UserName);
 
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException) when (_context.Users.AsNoTracking().Any(u => u.Email == email))
+            {
+                // تسجيلان متزامنان بنفس البريد: الفهرس الفريد يرفض الثاني
+                ModelState.AddModelError(nameof(model.Email), _text["Email already exists"]);
+                return View(model);
+            }
 
-
-    // ================= LOGIN =================
-    public IActionResult Login()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Login(LoginViewModel model)
-    {
-        var hashed = HashPassword(model.Password);
-
-        // 1️⃣ نحاول Admin أولاً
-        // Admin أولاً
-        var admin = _context.Admins
-            .FirstOrDefault(a => a.Email == model.Email && a.PasswordHash == hashed);
-
-        if (admin != null)
-        {
-            HttpContext.Session.SetString("Role", "Admin");
-            HttpContext.Session.SetInt32("AdminId", admin.AdminId);
-            return RedirectToAction("Dashboard", "Admin");
-        }
-
-        // User
-        var user = _context.Users
-            .FirstOrDefault(u => u.Email == model.Email && u.PasswordHash == hashed);
-
-        if (user != null)
-        {
-            HttpContext.Session.SetString("Role", "User");
-            HttpContext.Session.SetInt32("UserId", user.UserId);
+            HttpContext.Session.SignIn(Roles.User, user.UserId, user.UserName);
             return RedirectToAction("Index", "User");
         }
 
+        // ================= LOGIN =================
+        public IActionResult Login() => View(new LoginViewModel());
 
+        [HttpPost]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
 
-        ModelState.AddModelError("", "Invalid email or password");
-        return View(model);
+            var email = Normalize(model.Email);
 
-    }
+            var admin = await _context.Admins.FirstOrDefaultAsync(a => a.Email == email);
+            if (admin != null && _passwords.Verify(admin.PasswordHash, model.Password, out var upgradeAdmin))
+            {
+                if (upgradeAdmin) admin.PasswordHash = _passwords.Hash(model.Password);
+                HttpContext.Session.SignIn(Roles.Admin, admin.AdminId, admin.Name);
+                _audit.Add("Login", nameof(Admin), admin.AdminId);
+                await _context.SaveChangesAsync();
+                return RedirectToAction("Dashboard", "Admin");
+            }
 
-    // ================= LOGOUT =================
-    public IActionResult Logout()
-    {
-        HttpContext.Session.Clear();
-        return RedirectToAction("Login");
-    }
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user != null && _passwords.Verify(user.PasswordHash, model.Password, out var upgradeUser))
+            {
+                if (upgradeUser) user.PasswordHash = _passwords.Hash(model.Password);
+                HttpContext.Session.SignIn(Roles.User, user.UserId, user.UserName);
+                _audit.Add("Login", nameof(User), user.UserId);
+                await _context.SaveChangesAsync();
+                return RedirectToAction("Index", "User");
+            }
 
-    public IActionResult AccessDenied()
-    {
-        return View();
-    }
+            _audit.Add("LoginFailed", nameof(User), null, null, actor: email);
+            await _context.SaveChangesAsync();
 
-    // ================= HELPERS =================
-    private string HashPassword(string password)
-    {
-        using var sha = SHA256.Create();
-        var bytes = Encoding.UTF8.GetBytes(password);
-        return Convert.ToBase64String(sha.ComputeHash(bytes));
+            ModelState.AddModelError("", _text["Invalid email or password"]);
+            return View(model);
+        }
+
+        // ================= LOGOUT =================
+        [HttpPost, SessionAuthorize]
+        public async Task<IActionResult> Logout()
+        {
+            _audit.Add("Logout", HttpContext.Session.GetRole()!, HttpContext.Session.GetCurrentId());
+            await _context.SaveChangesAsync();
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
+        }
+
+        // ================= LANGUAGE =================
+        [HttpPost]
+        public IActionResult SetLanguage(string lang, string? returnUrl)
+        {
+            lang = lang == "ar" ? "ar" : "en";
+            Response.Cookies.Append(
+                CookieRequestCultureProvider.DefaultCookieName,
+                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture("en-US", lang)),
+                new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, SameSite = SameSiteMode.Lax });
+
+            // LocalRedirect يمنع تحويل الزائر إلى موقع خارجي عبر returnUrl
+            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/");
+        }
+
+        // ================= ERRORS =================
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        [IgnoreAntiforgeryToken]
+        public IActionResult Error() => View("StatusPage", 500);
+
+        [IgnoreAntiforgeryToken]
+        public IActionResult StatusPage(int code)
+        {
+            // تُفتح فقط من UseStatusCodePagesWithReExecute، أما كتابتها في المتصفح مباشرة فتعطي 404
+            if (HttpContext.Features.Get<IStatusCodeReExecuteFeature>() == null)
+                code = Response.StatusCode = 404;
+            return View(code);
+        }
+
+        private static string Normalize(string email) => email.Trim().ToLowerInvariant();
     }
 }
-
-
-
-

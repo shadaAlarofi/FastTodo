@@ -1,22 +1,19 @@
-﻿@{
+@{
     ViewData["Title"] = "Welcome";
+    var role = Context.Session.GetRole();
 }
-
-<div class="hero">
-    <div class="hero-content">
-        <h1>Organize Your Day with Ease</h1>
-        <p>FastTodo helps you manage tasks, stay focused, and be productive — all in one simple interface.</p>
-
-        <a href="/Home/Register" class="hero-btn big-cta">Get Started</a>
-
-
-        
-
-
+<section class="hero">
+    <div>
+        <h1>@L["Organize Your Day with Ease"]</h1>
+        <p>@L["FastTodo helps you manage tasks, stay focused, and be productive in one simple interface."]</p>
+        @if (role == null)
+        {
+            <a class="btn-main" asp-controller="Home" asp-action="Register">@L["Get Started"]</a>
+        }
+        else
+        {
+            <a class="btn-main" href="@(role == Roles.Admin ? Url.Action("Dashboard", "Admin") : Url.Action("Index", "User"))">@L["Open my workspace"]</a>
+        }
     </div>
-
-    <div class="hero-image">
-        <img src="https://cdn-icons-png.flaticon.com/512/992/992651.png" alt="Tasks Illustration" />
-    </div>
-</div>
-
+    <i class="fa-solid fa-list-check hero-mark" aria-hidden="true"></i>
+</section>

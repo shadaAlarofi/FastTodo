@@ -1,84 +1,78 @@
-﻿using FastTodo.Models;
+using FastTodo.Filters;
+using FastTodo.Models;
+using FastTodo.Resources;
+using FastTodo.Services;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
-using System.Text;
-
-string HashPassword(string password)
-{
-    using var sha = SHA256.Create();
-    var bytes = Encoding.UTF8.GetBytes(password);
-    return Convert.ToBase64String(sha.ComputeHash(bytes));
-}
-
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions => sqlOptions.EnableRetryOnFailure()
     ));
-// MVC
-builder.Services.AddControllersWithViews();
 
-// Session
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<AdminSeeder>();
+
+// اللغة: النصوص في Resources/SharedResource.ar.resx والمفتاح هو النص الإنجليزي نفسه
+builder.Services.AddLocalization();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    // نبدّل لغة الواجهة فقط (UICulture)، وتبقى صيغة الأرقام والتواريخ ثابتة حتى لا يفشل قراءة تاريخ النموذج
+    options.DefaultRequestCulture = new RequestCulture("en-US", "en");
+    options.SupportedCultures = new List<CultureInfo> { new("en-US") };
+    options.SupportedUICultures = new List<CultureInfo> { new("en"), new("ar") };
+    options.RequestCultureProviders = new List<IRequestCultureProvider> { new CookieRequestCultureProvider() };
+});
+
+builder.Services
+    .AddControllersWithViews(options =>
+    {
+        // كل طلب POST يجب أن يحمل رمز CSRF صالحًا، دون الاعتماد على تذكّر المبرمج لكتابة الـ attribute
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    })
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
+
 builder.Services.AddSession(options =>
 {
+    options.Cookie.Name = ".FastTodo.Session";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseRouting();
-
-// Cookie + Session
-app.UseCookiePolicy(new CookiePolicyOptions
+if (!app.Environment.IsDevelopment())
 {
-    MinimumSameSitePolicy = SameSiteMode.Lax
-});
-
-app.UseSession();   // ✔ تبقى فقط هذه النسخة (الصحيحة)
-
-// Admin Seeding
-// Admin Seeding
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-    // Admin 1
-    if (!db.Admins.Any(a => a.Email == "shada@admin.com"))
-    {
-        db.Admins.Add(new Admin
-        {
-            Name = "shada",
-            Email = "shada@admin.com",
-            PasswordHash = HashPassword("123456"),
-            CreatedAt = DateTime.Now
-        });
-    }
-
-    // Admin 2
-    if (!db.Admins.Any(a => a.Email == "monya@gmail.com"))
-    {
-        db.Admins.Add(new Admin
-        {
-            Name = "monya",
-            Email = "monya@gmail.com",
-            PasswordHash = HashPassword("7777"),
-            CreatedAt = DateTime.Now
-        });
-    }
-
-    db.SaveChanges();
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
+app.UseHttpsRedirection();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseRequestLocalization();
+app.UseSession();
 
+using (var scope = app.Services.CreateScope())
+{
+    if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 
-
+    await scope.ServiceProvider.GetRequiredService<AdminSeeder>().SeedAsync();
+}
 
 app.MapControllerRoute(
     name: "default",

@@ -1,55 +1,30 @@
-﻿@using FastTodo.Models.ViewModels
 @model RegisterViewModel
-
 @{
-    Layout = "_Layout";
+    ViewData["Title"] = "Register";
 }
-
-<h2>Register</h2>
-
-<form method="post">
-    @Html.AntiForgeryToken()
-
-    <div>
-        <label>Username</label>
-        @Html.TextBoxFor(
-            m => m.UserName,
-            new {
-                @class = "form-control",
-                placeholder = "Enter your username"
-            }
-        )
+<form asp-action="Register" method="post" class="panel narrow">
+    <h1>@L["Register"]</h1>
+    <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+    <div class="field">
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" autocomplete="name" autofocus />
+        <span asp-validation-for="UserName" class="field-error"></span>
     </div>
-
-    <div>
-        <label>Email</label>
-        @Html.TextBoxFor(
-            m => m.Email,
-            new {
-                @class = "form-control",
-                placeholder = "Enter your email",
-                type = "email"
-            }
-        )
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" />
+        <span asp-validation-for="Email" class="field-error"></span>
     </div>
-
-    <div>
-        <label>Password</label>
-        @Html.PasswordFor(
-            m => m.Password,
-            new {
-                @class = "form-control",
-                placeholder = "Create a password"
-            }
-        )
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
     </div>
-
-    <button type="submit">Register</button>
+    <div class="field">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+    <button class="btn-main wide">@L["Register"]</button>
+    <p class="hint">@L["Already have an account?"] <a asp-action="Login">@L["Login"]</a></p>
 </form>
-
-<p class="login-hint">
-    Already have an account?
-    <a href="/Home/Login">Log in</a>
-</p>
-
-@Html.ValidationSummary()

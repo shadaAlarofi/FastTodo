@@ -1,30 +1,12 @@
-﻿@model FastTodo.Models.TaskItem
+@model TaskItem
 @{
-    Layout = "~/Views/Shared/UserLayout.cshtml";
+    ViewData["Title"] = "Delete Task";
 }
-
-
-
-<div class="delete-page">
-    <h2 class="delete-title">Delete Task</h2>
-
-    <div class="delete-card">
-        <p class="delete-text">
-            Are you sure you want to delete
-            <span class="delete-task-name">“@Model.Title”</span>?
-        </p>
-
-        <form method="post" class="delete-actions">
-            @Html.AntiForgeryToken()
-
-            <button type="submit" class="btn-confirm-delete">
-                <i class="fa-solid fa-trash"></i>
-                Yes, Delete
-            </button>
-
-            <a asp-action="Index" class="btn-cancel-delete">
-                Cancel
-            </a>
-        </form>
+<form method="post" class="panel narrow center">
+    <h1>@L["Delete Task"]</h1>
+    <p>@L["This task will be deleted permanently:"] <strong>@Model.Title</strong></p>
+    <div class="form-actions">
+        <button class="btn-danger">@L["Delete"]</button>
+        <a class="btn-quiet" asp-action="Index">@L["Cancel"]</a>
     </div>
-</div>
+</form>

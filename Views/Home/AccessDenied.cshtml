@@ -1,6 +1,8 @@
-﻿@{
-    Layout = "_Layout";
+@{
+    ViewData["Title"] = "Access Denied";
 }
-
-<h1>Access Denied</h1>
-<p>You do not have permission to access this page.</p>
+<section class="panel narrow center">
+    <h1>@L["Access Denied"]</h1>
+    <p>@L["You do not have permission to access this page."]</p>
+    <a class="btn-main" href="/">@L["Back to home"]</a>
+</section>

@@ -1,0 +1,10 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Page not found" : "Something went wrong";
+}
+<section class="panel narrow center">
+    <p class="status-code">@Model</p>
+    <h1>@L[(string)ViewData["Title"]!]</h1>
+    <p>@L[Model == 404 ? "This item does not exist or does not belong to your account." : "The request could not be completed. Please try again."]</p>
+    <a class="btn-main" href="/">@L["Back to home"]</a>
+</section>

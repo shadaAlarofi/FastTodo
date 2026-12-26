@@ -1,0 +1,7 @@
+@model TaskItem
+<span class="badge-pill status-@Model.Status.ToString().ToLower()">@L[Model.Status.ToString()]</span>
+<span class="badge-pill priority-@Model.Priority.ToString().ToLower()">@L[Model.Priority.ToString()]</span>
+@if (Model.IsOverdue)
+{
+    <span class="badge-pill overdue">@L["Overdue"]</span>
+}

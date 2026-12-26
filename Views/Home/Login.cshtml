@@ -1,39 +1,20 @@
-﻿@using FastTodo.Models.ViewModels
 @model LoginViewModel
 @{
-    Layout = "_Layout";
+    ViewData["Title"] = "Login";
 }
-<h2>Login</h2>
-
-<form asp-action="Login" method="post">
-    @Html.AntiForgeryToken()
-
-    <div>
-        @Html.LabelFor(m => m.Email)
-        @Html.TextBoxFor(
-            m => m.Email,
-            new {
-                @class = "form-control",
-                placeholder = "Enter your email",
-                type = "email"
-            }
-        )
-        @Html.ValidationMessageFor(m => m.Email)
+<form asp-action="Login" method="post" class="panel narrow">
+    <h1>@L["Login"]</h1>
+    <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" type="email" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="field-error"></span>
     </div>
-
-    <div>
-        @Html.LabelFor(m => m.Password)
-        @Html.PasswordFor(
-            m => m.Password,
-            new {
-                @class = "form-control",
-                placeholder = "Enter your password"
-            }
-        )
-        @Html.ValidationMessageFor(m => m.Password)
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
     </div>
-
-    <button type="submit">Login</button>
+    <button class="btn-main wide">@L["Login"]</button>
+    <p class="hint">@L["No account yet?"] <a asp-action="Register">@L["Register"]</a></p>
 </form>
-
-@Html.ValidationSummary()

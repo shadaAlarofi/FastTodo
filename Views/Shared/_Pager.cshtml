@@ -1,0 +1,17 @@
+@model PagerViewModel
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="@L["Pages"]">
+        @for (var p = 1; p <= Model.TotalPages; p++)
+        {
+            @if (p == Model.Page)
+            {
+                <span class="current" aria-current="page">@p</span>
+            }
+            else
+            {
+                <a href="@(Url.Action(Model.Action) + QueryString.Create(Model.Route(p).Select(kv => KeyValuePair.Create(kv.Key, (string?)kv.Value))))">@p</a>
+            }
+        }
+    </nav>
+}

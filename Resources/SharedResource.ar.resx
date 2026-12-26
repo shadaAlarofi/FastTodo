@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About" xml:space="preserve"><value>حول النظام</value></data>
+  <data name="Access Denied" xml:space="preserve"><value>لا تملك صلاحية</value></data>
+  <data name="Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Actor" xml:space="preserve"><value>المنفّذ</value></data>
+  <data name="Add category" xml:space="preserve"><value>إضافة تصنيف</value></data>
+  <data name="Admin" xml:space="preserve"><value>مدير</value></data>
+  <data name="All" xml:space="preserve"><value>الكل</value></data>
+  <data name="All Tasks" xml:space="preserve"><value>كل المهام</value></data>
+  <data name="All tasks of this user are deleted too. Number of tasks:" xml:space="preserve"><value>ستُحذف معه جميع مهامه. عدد المهام:</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>لديك حساب؟</value></data>
+  <data name="Any category" xml:space="preserve"><value>كل التصنيفات</value></data>
+  <data name="Any operation" xml:space="preserve"><value>كل العمليات</value></data>
+  <data name="Any priority" xml:space="preserve"><value>كل الأولويات</value></data>
+  <data name="Any status" xml:space="preserve"><value>كل الحالات</value></data>
+  <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="Archived" xml:space="preserve"><value>مؤرشفة</value></data>
+  <data name="Audit Log" xml:space="preserve"><value>سجل العمليات</value></data>
+  <data name="Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Back to home" xml:space="preserve"><value>العودة للرئيسية</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Categories" xml:space="preserve"><value>التصنيفات</value></data>
+  <data name="Category" xml:space="preserve"><value>التصنيف</value></data>
+  <data name="Category Details" xml:space="preserve"><value>تفاصيل التصنيف</value></data>
+  <data name="Category deleted" xml:space="preserve"><value>حُذف التصنيف</value></data>
+  <data name="Category name" xml:space="preserve"><value>اسم التصنيف</value></data>
+  <data name="Category saved" xml:space="preserve"><value>حُفظ التصنيف</value></data>
+  <data name="Change password" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>تغيير الحالة</value></data>
+  <data name="Clear" xml:space="preserve"><value>مسح الفلاتر</value></data>
+  <data name="Complete" xml:space="preserve"><value>إكمال</value></data>
+  <data name="Completed" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="Completion" xml:space="preserve"><value>نسبة الإنجاز</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="Create" xml:space="preserve"><value>إنشاء</value></data>
+  <data name="Create Task" xml:space="preserve"><value>مهمة جديدة</value></data>
+  <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Current password" xml:space="preserve"><value>كلمة المرور الحالية</value></data>
+  <data name="Current password is incorrect" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Delete Task" xml:space="preserve"><value>حذف المهمة</value></data>
+  <data name="Delete category" xml:space="preserve"><value>حذف التصنيف</value></data>
+  <data name="Delete user" xml:space="preserve"><value>حذف المستخدم</value></data>
+  <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Due date" xml:space="preserve"><value>تاريخ الاستحقاق</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Edit Task" xml:space="preserve"><value>تعديل المهمة</value></data>
+  <data name="Edit category" xml:space="preserve"><value>تعديل التصنيف</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Email already exists" xml:space="preserve"><value>البريد مستخدم من قبل</value></data>
+  <data name="Enter a valid email address" xml:space="preserve"><value>أدخل بريدًا إلكترونيًا صحيحًا</value></data>
+  <data name="Export" xml:space="preserve"><value>تصدير</value></data>
+  <data name="Export CSV" xml:space="preserve"><value>تصدير CSV</value></data>
+  <data name="FastTodo helps you manage tasks, stay focused, and be productive in one simple interface." xml:space="preserve"><value>يساعدك FastTodo على إدارة مهامك والتركيز على ما هو مهم من واجهة واحدة بسيطة.</value></data>
+  <data name="FastTodo is a simple task management web application built with ASP.NET Core MVC." xml:space="preserve"><value>تطبيق ويب بسيط لإدارة المهام مبني بتقنية ASP.NET Core MVC.</value></data>
+  <data name="FastTodo stores your name, email and tasks. Passwords are stored hashed. Administrators can see tasks and the log of operations." xml:space="preserve"><value>يخزن FastTodo اسمك وبريدك ومهامك. كلمات المرور محفوظة بعد التجزئة. يستطيع المدير رؤية المهام وسجل العمليات.</value></data>
+  <data name="Get Started" xml:space="preserve"><value>ابدأ الآن</value></data>
+  <data name="Guest" xml:space="preserve"><value>زائر</value></data>
+  <data name="High" xml:space="preserve"><value>عالية</value></data>
+  <data name="Invalid email or password" xml:space="preserve"><value>البريد أو كلمة المرور غير صحيحة</value></data>
+  <data name="Invalid value" xml:space="preserve"><value>قيمة غير صحيحة</value></data>
+  <data name="Item" xml:space="preserve"><value>العنصر</value></data>
+  <data name="Its tasks are kept without a category. Number of tasks:" xml:space="preserve"><value>ستبقى مهامه محفوظة بدون تصنيف. عدد المهام:</value></data>
+  <data name="Last update" xml:space="preserve"><value>آخر تعديل</value></data>
+  <data name="Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="LoginFailed" xml:space="preserve"><value>محاولة دخول فاشلة</value></data>
+  <data name="Logout" xml:space="preserve"><value>تسجيل خروج</value></data>
+  <data name="Low" xml:space="preserve"><value>منخفضة</value></data>
+  <data name="Medium" xml:space="preserve"><value>متوسطة</value></data>
+  <data name="My Tasks" xml:space="preserve"><value>مهامي</value></data>
+  <data name="New Task" xml:space="preserve"><value>مهمة جديدة</value></data>
+  <data name="New password" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+  <data name="No account yet?" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
+  <data name="No categories yet." xml:space="preserve"><value>لا توجد تصنيفات بعد.</value></data>
+  <data name="No description" xml:space="preserve"><value>لا يوجد وصف</value></data>
+  <data name="No tasks in this category." xml:space="preserve"><value>لا توجد مهام في هذا التصنيف.</value></data>
+  <data name="No tasks match these filters." xml:space="preserve"><value>لا توجد مهام تطابق هذه الفلاتر.</value></data>
+  <data name="None" xml:space="preserve"><value>بدون</value></data>
+  <data name="Open my workspace" xml:space="preserve"><value>افتح صفحتي</value></data>
+  <data name="Operation" xml:space="preserve"><value>العملية</value></data>
+  <data name="Optional: choose or type a new one" xml:space="preserve"><value>اختياري: اختر أو اكتب تصنيفًا جديدًا</value></data>
+  <data name="Organize Your Day with Ease" xml:space="preserve"><value>نظّم يومك بسهولة</value></data>
+  <data name="Overdue" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Password changed" xml:space="preserve"><value>تغيّرت كلمة المرور</value></data>
+  <data name="Password must be at least 8 characters" xml:space="preserve"><value>كلمة المرور يجب ألا تقل عن 8 أحرف</value></data>
+  <data name="Passwords do not match" xml:space="preserve"><value>كلمتا المرور غير متطابقتين</value></data>
+  <data name="Pending" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Priority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
+  <data name="Recent activity" xml:space="preserve"><value>آخر العمليات</value></data>
+  <data name="Register" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Reopen" xml:space="preserve"><value>إعادة فتح</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search by name or email" xml:space="preserve"><value>ابحث بالاسم أو البريد</value></data>
+  <data name="Search in title and description" xml:space="preserve"><value>ابحث في العنوان والوصف</value></data>
+  <data name="Sign out" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Something went wrong" xml:space="preserve"><value>حدث خطأ</value></data>
+  <data name="Sort" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Sort: due date" xml:space="preserve"><value>الترتيب: الاستحقاق</value></data>
+  <data name="Sort: newest" xml:space="preserve"><value>الترتيب: الأحدث</value></data>
+  <data name="Sort: priority" xml:space="preserve"><value>الترتيب: الأولوية</value></data>
+  <data name="Sort: title" xml:space="preserve"><value>الترتيب: العنوان</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Task" xml:space="preserve"><value>مهمة</value></data>
+  <data name="Task Details" xml:space="preserve"><value>تفاصيل المهمة</value></data>
+  <data name="Task created" xml:space="preserve"><value>أُنشئت المهمة</value></data>
+  <data name="Task deleted" xml:space="preserve"><value>حُذفت المهمة</value></data>
+  <data name="Task updated" xml:space="preserve"><value>حُفظت التعديلات</value></data>
+  <data name="Tasks" xml:space="preserve"><value>المهام</value></data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve"><value>تعذر إكمال الطلب. حاول مرة أخرى.</value></data>
+  <data name="This category already exists" xml:space="preserve"><value>هذا التصنيف موجود من قبل</value></data>
+  <data name="This category will be deleted:" xml:space="preserve"><value>سيُحذف التصنيف:</value></data>
+  <data name="This item does not exist or does not belong to your account." xml:space="preserve"><value>هذا العنصر غير موجود أو لا يخص حسابك.</value></data>
+  <data name="This task will be deleted permanently:" xml:space="preserve"><value>ستُحذف هذه المهمة نهائيًا:</value></data>
+  <data name="Time" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Title" xml:space="preserve"><value>العنوان</value></data>
+  <data name="User" xml:space="preserve"><value>مستخدم</value></data>
+  <data name="User Details" xml:space="preserve"><value>تفاصيل المستخدم</value></data>
+  <data name="User deleted" xml:space="preserve"><value>حُذف المستخدم</value></data>
+  <data name="Username" xml:space="preserve"><value>اسم المستخدم</value></data>
+  <data name="Users" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Welcome" xml:space="preserve"><value>أهلًا بك</value></data>
+  <data name="You do not have permission to access this page." xml:space="preserve"><value>لا تملك صلاحية فتح هذه الصفحة.</value></data>
+  <data name="You have no tasks yet. Create the first one." xml:space="preserve"><value>لا توجد لديك مهام بعد. أنشئ أول مهمة.</value></data>
+  <data name="{0} is required" xml:space="preserve"><value>{0} مطلوب</value></data>
+  <data name="{0} is too long" xml:space="preserve"><value>{0} أطول من المسموح</value></data>
+</root>

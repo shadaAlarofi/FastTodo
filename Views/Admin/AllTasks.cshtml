@@ -1,47 +1,49 @@
-﻿@model IEnumerable<FastTodo.Models.TaskItem>
+@model TaskListViewModel
 @{
-    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "All Tasks";
+    var q = Model.Query;
 }
-
-
-
-
-<h2 style="margin-bottom:20px; font-weight:700; color:#333;">All Tasks</h2>
-
-
-<table class="admin-table">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Due Date</th>
-            <th>Assigned User</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var task in Model)
+<header class="page-head"><h1>@L["All Tasks"]</h1><span class="count">@Model.Tasks.TotalCount</span></header>
+<form asp-action="AllTasks" method="get" class="filters">
+    <input type="search" name="search" value="@q.Search" placeholder="@L["Search in title and description"]" aria-label="@L["Search"]" />
+    <select name="status" aria-label="@L["Status"]">
+        <option value="">@L["Any status"]</option>
+        @foreach (var s in Enum.GetValues<TaskStatus>())
         {
-            <tr>
-                <td>@task.Title</td>
-                <td>@task.Description</td>
-                <td>@task.Status</td>
-                <td>@task.Priority</td>
-                <td>@task.DueDate.ToString("yyyy-MM-dd")</td>
-                <td>@task.User.UserName</td>
-                <td class="actions">
-                    <a href="/Admin/TaskDetails/@task.TaskId">Details</a>
-<a href="/Admin/EditTask/@task.TaskId">Edit</a>
-<a href="/Admin/DeleteTask/@task.TaskId">Delete</a>
-
-
-
-                </td>
-            </tr>
+            <option value="@s" selected="@(s == q.Status)">@L[s.ToString()]</option>
         }
-    </tbody>
-</table>
-
-
+    </select>
+    <select name="priority" aria-label="@L["Priority"]">
+        <option value="">@L["Any priority"]</option>
+        @foreach (var p in Enum.GetValues<TaskPriority>())
+        {
+            <option value="@p" selected="@(p == q.Priority)">@L[p.ToString()]</option>
+        }
+    </select>
+    <button class="btn-second">@L["Apply"]</button>
+    @if (q.HasFilter)
+    {
+        <a class="btn-quiet" asp-action="AllTasks">@L["Clear"]</a>
+    }
+</form>
+<div class="table-box">
+    <table>
+        <thead><tr><th>@L["Title"]</th><th>@L["Username"]</th><th>@L["Status"]</th><th>@L["Due date"]</th><th>@L["Actions"]</th></tr></thead>
+        <tbody>
+            @foreach (var task in Model.Tasks.Items)
+            {
+                <tr>
+                    <td><a asp-action="TaskDetails" asp-route-id="@task.TaskId">@task.Title</a></td>
+                    <td>@task.User.UserName</td>
+                    <td><partial name="_TaskBadges" model="task" /></td>
+                    <td class="nowrap">@task.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td class="row-actions">
+                        <a class="icon-button" asp-action="EditTask" asp-route-id="@task.TaskId" title="@L["Edit"]" aria-label="@L["Edit"]"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                        <a class="icon-button danger" asp-action="DeleteTask" asp-route-id="@task.TaskId" title="@L["Delete"]" aria-label="@L["Delete"]"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="@(new PagerViewModel(Model.Tasks.Page, Model.Tasks.TotalPages, "AllTasks", q.Route))" />

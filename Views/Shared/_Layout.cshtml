@@ -1,158 +1,76 @@
-﻿@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var session = Context.Session;
+    var role = session.GetRole();
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) => controller == c && (a == null || action == a) ? "active" : "";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"] - FastTodo</title>
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- CSS -->
-    <link rel="stylesheet" href="~/css/site.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.2/mdb.min.css" rel="stylesheet" />
-    <style>
-        /* YOUR STYLES — UNCHANGED */
-        :root {
-            --gray-100: #F9FAFB;
-            --gray-200: #F3F4F6;
-            --gray-300: #E6E9ED;
-            --gray-400: #D8DADD;
-            --gray-500: #ADB5BD;
-            --gray-600: #6C757D;
-            --gray-700: #495057;
-            --gray-800: #374151;
-            --gray-900: #111827;
-            --brand-primary: #714b67;
-            --brand-primary-hover: #5d3d56;
-            --brand-secondary: #017e84;
-            --brand-secondary-hover: #026d70;
-            --link-color: #65435c;
-            --bg-soft: #F7F9FC;
-            --bg-main: #FFFFFF;
-            --white: #FFFFFF;
-            --black: #000000;
-        }
-
-        body {
-            font-family: 'Inter',sans-serif;
-        }
-
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            padding: 18px 40px;
-            background: var(--brand-primary);
-            position: sticky;
-            top: 0;
-            z-index: 999;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-        }
-
-        .logo-text {
-            font-family: 'Caveat',cursive;
-            font-size: 34px;
-            color: white;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 25px;
-            list-style: none;
-        }
-
-            .nav-links a {
-                color: white;
-                font-weight: 600;
-                text-decoration: none;
-            }
-
-        .main-container {
-            padding: 40px;
-            min-height: calc(100vh - 180px);
-        }
-
-        .ft-footer {
-            background: white;
-            padding: 35px 0;
-            border-top: 1px solid #e6e6e6;
-            text-align: center;
-        }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string title ? L[title].Value + " - " : "")FastTodo</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap@(isArabic ? ".rtl" : "").min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/solid.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    @{
-        var userId = HttpContextAccessor.HttpContext.Session.GetInt32("UserId");
-        var adminId = HttpContextAccessor.HttpContext.Session.GetInt32("AdminId");
-        var role = HttpContextAccessor.HttpContext.Session.GetString("Role");
-    }
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <a class="logo" href="/">
-            <img src="https://cdn-icons-png.flaticon.com/512/9079/9079848.png" style="height:40px;margin-right:8px;">
-            <span class="logo-text">FastTodo</span>
-        </a>
+    <nav class="topbar">
+        <a class="logo" href="/"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> FastTodo</a>
+
         <ul class="nav-links">
-
-            @* زائر *@
-            @if (string.IsNullOrEmpty(role))
+            @if (role == Roles.Admin)
             {
-                <li><a href="/Home/Login">Login</a></li>
-                <li><a href="/Home/Register">Register</a></li>
+                <li><a class="@Active("Admin", "Dashboard")" asp-controller="Admin" asp-action="Dashboard">@L["Dashboard"]</a></li>
+                <li><a class="@Active("Admin", "Users")" asp-controller="Admin" asp-action="Users">@L["Users"]</a></li>
+                <li><a class="@Active("Admin", "AllTasks")" asp-controller="Admin" asp-action="AllTasks">@L["All Tasks"]</a></li>
+                <li><a class="@Active("Admin", "AuditLog")" asp-controller="Admin" asp-action="AuditLog">@L["Audit Log"]</a></li>
             }
-
-            @* Admin *@
-            else if (role == "Admin" && adminId != null)
+            else if (role == Roles.User)
             {
-                <li><a href="/Admin/Dashboard">Dashboard</a></li>
-                <li><a href="/Admin/Users">Users</a></li>
-                <li><a href="/Admin/AllTasks">All Tasks</a></li>
-                <li><a href="/Home/Logout">Logout</a></li>
+                <li><a class="@Active("User")" asp-controller="User" asp-action="Index">@L["My Tasks"]</a></li>
+                <li><a class="@Active("Category")" asp-controller="Category" asp-action="Index">@L["Categories"]</a></li>
             }
-
-            @* User *@
-            else if (role == "User" && userId != null)
-            {
-                <li><a href="/User/Index">My Tasks</a></li>
-
-                <li>
-                    <a asp-controller="Category" asp-action="Index">
-                        Manage Categories
-                    </a>
-                </li>
-
-                <li><a href="/Home/Logout">Sign out</a></li>
-            }
-
         </ul>
 
+        <div class="nav-tools">
+            <form asp-controller="Home" asp-action="SetLanguage" method="post">
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button class="nav-button" name="lang" value="@(isArabic ? "en" : "ar")">@(isArabic ? "English" : "العربية")</button>
+            </form>
+            @if (role != null)
+            {
+                <a class="nav-button @Active("Account")" asp-controller="Account" asp-action="ChangePassword" title="@L["Change password"]">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i> @session.GetName()
+                </a>
+                <form asp-controller="Home" asp-action="Logout" method="post">
+                    <button class="nav-button" title="@L["Sign out"]" aria-label="@L["Sign out"]"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button>
+                </form>
+            }
+            else
+            {
+                <a class="nav-button" asp-controller="Home" asp-action="Login">@L["Login"]</a>
+                <a class="nav-button" asp-controller="Home" asp-action="Register">@L["Register"]</a>
+            }
+        </div>
     </nav>
-    <!-- MAIN -->
-    <div class="main-container">
+
+    <main class="page">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="notice" role="status"><i class="fa-solid fa-check" aria-hidden="true"></i> @message</div>
+        }
         @RenderBody()
-    </div>
-    <!-- FOOTER -->
-    <footer class="ft-footer">
-        <p>© @DateTime.Now.Year FastTodo — All Rights Reserved</p>
-    </footer>
-    <!-- JS (ONCE, CORRECT ORDER) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.2/mdb.min.js"></script>
+    </main>
+
+    <footer class="site-footer">© @DateTime.Now.Year FastTodo</footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
-    <script src="~/js/site.js"></script>
-
-    @section Scripts {
-        <script src="~/js/task-details.js"></script>
-    }
-    <script src="~/js/CreateTask.js"></script>
-    @RenderSection("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,9 +1,6 @@
-﻿
 using FastTodo.Models.Enums;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using System;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using TaskStatus = FastTodo.Models.Enums.TaskStatus;
 
 namespace FastTodo.Models
 {
@@ -12,32 +9,25 @@ namespace FastTodo.Models
         [Key]
         public int TaskId { get; set; }
 
-        [Required(ErrorMessage = "Title is required")]
-        public string Title { get; set; }
+        [MaxLength(200)]
+        public string Title { get; set; } = "";
 
-        public string Description { get; set; }
+        [MaxLength(2000)]
+        public string Description { get; set; } = "";
 
-        public Enums.TaskStatus Status { get; set; }
-
-        [Required]
-        public Enums.TaskPriority Priority { get; set; }
-
-        [Required(ErrorMessage = "Due Date required")]
+        public TaskStatus Status { get; set; }
+        public TaskPriority Priority { get; set; }
         public DateTime DueDate { get; set; }
-
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
-        [ForeignKey("User")]
         public int UserId { get; set; }
+        public User User { get; set; } = null!;
 
-        [ValidateNever]
-        public User User { get; set; }
-
-        // Category Relationship
         public int? CategoryId { get; set; }
+        public Category? Category { get; set; }
 
-        [ValidateNever]
-        public Category Category { get; set; }
+        /// <summary>متأخرة: لم تكتمل وانتهى يوم استحقاقها. خاصية محسوبة لا تُخزن في قاعدة البيانات.</summary>
+        public bool IsOverdue => Status == TaskStatus.Pending && DueDate.Date < DateTime.Today;
     }
 }

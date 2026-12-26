@@ -1,46 +1,26 @@
-﻿@model FastTodo.Models.Category
-
+@model Category
 @{
     ViewData["Title"] = "Category Details";
-    Layout = "~/Views/Shared/UserLayOut.cshtml";
 }
-
-<div class="container mt-4">
-
-    <h2 class="text-center">Category Details</h2>
-
-    <div class="card mt-4 p-4">
-
-        <h4>Category Name</h4>
-        <p>@Model.Name</p>
-
-        <hr />
-
-        <h4>Tasks in this Category</h4>
-
-        @if (Model.Tasks != null && Model.Tasks.Any())
-        {
-            @foreach (var task in Model.Tasks)
-            {
-                <div class="card p-3 mb-3">
-                    <h5>@task.Title</h5>
-
-                    <p><strong>Description:</strong> @task.Description</p>
-                    <p><strong>Priority:</strong> @task.Priority</p>
-                    <p><strong>Status:</strong> @task.Status</p>
-                    <p><strong>Due Date:</strong> @task.DueDate.ToString("yyyy-MM-dd")</p>
-                </div>
-            }
-        }
-        else
-        {
-            <p>No tasks in this category.</p>
-        }
-
-        <a asp-action="Index"
-           class="btn btn-secondary mt-3">
-            Back
-        </a>
-
-    </div>
-</div>
+<header class="page-head">
+    <h1>@Model.Name</h1>
+    <a class="btn-quiet" asp-action="Index">@L["Back"]</a>
+</header>
+@if (!string.IsNullOrEmpty(Model.Description))
+{
+    <p>@Model.Description</p>
+}
+@if (Model.Tasks.Count == 0)
+{
+    <section class="empty"><p>@L["No tasks in this category."]</p></section>
+}
+<section class="task-grid">
+    @foreach (var task in Model.Tasks.OrderBy(t => t.DueDate))
+    {
+        <article class="task-card">
+            <h2><a asp-controller="User" asp-action="Details" asp-route-id="@task.TaskId">@task.Title</a></h2>
+            <p class="badges"><partial name="_TaskBadges" model="task" /></p>
+            <p class="meta"><span><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> @task.DueDate.ToString("yyyy-MM-dd")</span></p>
+        </article>
+    }
+</section>

@@ -1,0 +1,19 @@
+@model IEnumerable<AuditLog>
+<div class="table-box">
+    <table>
+        <thead><tr><th>@L["Time"]</th><th>@L["Actor"]</th><th>@L["Operation"]</th><th>@L["Item"]</th><th>@L["Details"]</th><th>IP</th></tr></thead>
+        <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td class="nowrap" dir="ltr">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@log.Actor <small>(@L[log.ActorRole])</small></td>
+                    <td><span class="badge-pill op @(log.Action is "Delete" or "LoginFailed" ? "overdue" : "")" data-code="@log.Action">@L[log.Action]</span></td>
+                    <td>@L[log.EntityType] @(log.EntityId is int id ? "#" + id : "")</td>
+                    <td><bdi>@log.Details</bdi></td>
+                    <td dir="ltr">@log.IpAddress</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

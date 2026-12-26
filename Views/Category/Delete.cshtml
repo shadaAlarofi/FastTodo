@@ -1,0 +1,13 @@
+@model Category
+@{
+    ViewData["Title"] = "Delete category";
+}
+<form method="post" class="panel narrow center">
+    <h1>@L["Delete category"]</h1>
+    <p>@L["This category will be deleted:"] <strong>@Model.Name</strong></p>
+    <p class="hint">@L["Its tasks are kept without a category. Number of tasks:"] @Model.Tasks.Count</p>
+    <div class="form-actions">
+        <button class="btn-danger">@L["Delete"]</button>
+        <a class="btn-quiet" asp-action="Index">@L["Cancel"]</a>
+    </div>
+</form>
