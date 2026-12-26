@@ -1,58 +1,99 @@
-﻿@model IEnumerable<FastTodo.Models.TaskItem>
+@model TaskListViewModel
 @{
-    Layout = "~/Views/Shared/UserLayout.cshtml";
+    ViewData["Title"] = "My Tasks";
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var exportUrl = Url.Action("Export") + QueryString.Create(q.Route(1).Select(kv => KeyValuePair.Create(kv.Key, (string?)kv.Value)));
+}
+<header class="page-head">
+    <h1>@L["My Tasks"]</h1>
+    <div class="head-actions">
+        <a class="btn-quiet" href="@exportUrl"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> @L["Export CSV"]</a>
+        <a class="btn-main" asp-action="Create"><i class="fa-solid fa-plus" aria-hidden="true"></i> @L["New Task"]</a>
+    </div>
+</header>
+
+<section class="stats">
+    <a class="stat" asp-action="Index"><b>@Model.Stats.Total</b><span>@L["All"]</span></a>
+    <a class="stat" asp-action="Index" asp-route-status="Pending"><b>@Model.Stats.Pending</b><span>@L["Pending"]</span></a>
+    <a class="stat" asp-action="Index" asp-route-status="Completed"><b>@Model.Stats.Completed</b><span>@L["Completed"]</span></a>
+    <a class="stat @(Model.Stats.Overdue > 0 ? "alert-stat" : "")" asp-action="Index" asp-route-overdue="true"><b>@Model.Stats.Overdue</b><span>@L["Overdue"]</span></a>
+    <div class="stat progress-stat">
+        <span>@L["Completion"] <b>@Model.Stats.Percent%</b></span>
+        <progress max="100" value="@Model.Stats.Percent">@Model.Stats.Percent%</progress>
+    </div>
+</section>
+
+<form asp-action="Index" method="get" class="filters">
+    <input type="search" name="search" value="@q.Search" placeholder="@L["Search in title and description"]" aria-label="@L["Search"]" />
+    <select name="status" aria-label="@L["Status"]">
+        <option value="">@L["Any status"]</option>
+        @foreach (var s in Enum.GetValues<TaskStatus>())
+        {
+            <option value="@s" selected="@(s == q.Status)">@L[s.ToString()]</option>
+        }
+    </select>
+    <select name="priority" aria-label="@L["Priority"]">
+        <option value="">@L["Any priority"]</option>
+        @foreach (var p in Enum.GetValues<TaskPriority>())
+        {
+            <option value="@p" selected="@(p == q.Priority)">@L[p.ToString()]</option>
+        }
+    </select>
+    <select name="categoryId" aria-label="@L["Category"]">
+        <option value="">@L["Any category"]</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.CategoryId" selected="@(c.CategoryId == q.CategoryId)">@c.Name</option>
+        }
+    </select>
+    <select name="sort" aria-label="@L["Sort"]">
+        <option value="due" selected="@(q.Sort == "due")">@L["Sort: due date"]</option>
+        <option value="priority" selected="@(q.Sort == "priority")">@L["Sort: priority"]</option>
+        <option value="newest" selected="@(q.Sort == "newest")">@L["Sort: newest"]</option>
+        <option value="title" selected="@(q.Sort == "title")">@L["Sort: title"]</option>
+    </select>
+    <button class="btn-second">@L["Apply"]</button>
+    @if (q.HasFilter)
+    {
+        <a class="btn-quiet" asp-action="Index">@L["Clear"]</a>
+    }
+</form>
+
+@if (Model.Tasks.TotalCount == 0)
+{
+    <section class="empty">
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+        <p>@L[q.HasFilter ? "No tasks match these filters." : "You have no tasks yet. Create the first one."]</p>
+    </section>
 }
 
-
-
-<div class="tasks-page">
-
-    <div class="tasks-header">
-        <h2>My Tasks</h2>
-        <a asp-action="Create" class="btn-create-task">
-            <i class="fa fa-plus"></i> New Task
-        </a>
-    </div>
-
-    <div class="tasks-grid">
-        @foreach (var task in Model)
-        {
-            <div class="task-card">
-                <div class="task-card-header">
-                    <h4>@task.Title</h4>
-
-                    <span class="status-badge status-@task.Status.ToString().ToLower()">
-                        @task.Status
-                    </span>
-                </div>
-
-                <div class="task-card-body">
-                    <span class="priority-badge priority-@task.Priority.ToString().ToLower()">
-                        @task.Priority Priority
-                    </span>
-                </div>
-
-                <div class="task-card-actions">
-                    <a asp-action="Details" asp-route-id="@task.TaskId" title="Details">
-                       <i class="fa-solid fa-eye"></i>
-                    </a>
-
-                    <a asp-action="Edit" asp-route-id="@task.TaskId" title="Edit">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </a>
-
-                    <form asp-action="Delete"
-                          asp-route-id="@task.TaskId"
-                          method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" title="Delete"
-                                onclick="return confirm('Delete this task?')">
-                            <i class="fa fa-trash"></i>
-                        </button>
-                    </form>
-                </div>
+<section class="task-grid">
+    @foreach (var task in Model.Tasks.Items)
+    {
+        var done = task.Status == TaskStatus.Completed;
+        <article class="task-card @(done ? "done" : "") @(task.IsOverdue ? "late" : "")">
+            <h2><a asp-action="Details" asp-route-id="@task.TaskId">@task.Title</a></h2>
+            <p class="badges"><partial name="_TaskBadges" model="task" /></p>
+            <p class="meta">
+                <span><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> @task.DueDate.ToString("yyyy-MM-dd")</span>
+                @if (task.Category != null)
+                {
+                    <span><i class="fa-solid fa-tag" aria-hidden="true"></i> @task.Category.Name</span>
+                }
+            </p>
+            <div class="card-actions">
+                <form asp-action="ChangeStatus" asp-route-id="@task.TaskId" method="post">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button class="btn-second small" name="status" value="@(done ? TaskStatus.Pending : TaskStatus.Completed)">
+                        <i class="fa-solid @(done ? "fa-rotate-left" : "fa-check")" aria-hidden="true"></i> @L[done ? "Reopen" : "Complete"]
+                    </button>
+                </form>
+                <a class="icon-button" asp-action="Edit" asp-route-id="@task.TaskId" title="@L["Edit"]" aria-label="@L["Edit"]"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                <a class="icon-button danger" asp-action="Delete" asp-route-id="@task.TaskId" title="@L["Delete"]" aria-label="@L["Delete"]"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
             </div>
-        }
-    </div>
+        </article>
+    }
+</section>
 
-</div>
+<partial name="_Pager" model="@(new PagerViewModel(Model.Tasks.Page, Model.Tasks.TotalPages, "Index", q.Route))" />

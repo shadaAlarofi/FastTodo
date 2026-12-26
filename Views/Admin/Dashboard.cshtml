@@ -1,35 +1,17 @@
-﻿@{
-    Layout = "~/Views/Shared/AdminLayout.cshtml";
-}
-
-
+@model AdminDashboardViewModel
 @{
-
-
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Dashboard";
 }
-
-<div class="admin-dashboard">
-    <div class="admin-header">
-        <h1>Hi @ViewBag.AdminName 👋</h1>
-        <p>Welcome back to your admin dashboard</p>
+<header class="page-head"><h1>@L["Dashboard"]</h1></header>
+<section class="stats">
+    <a class="stat" asp-action="Users"><b>@Model.UserCount</b><span>@L["Users"]</span></a>
+    <a class="stat" asp-action="AllTasks"><b>@Model.Tasks.Total</b><span>@L["Tasks"]</span></a>
+    <a class="stat" asp-action="AllTasks" asp-route-status="Pending"><b>@Model.Tasks.Pending</b><span>@L["Pending"]</span></a>
+    <a class="stat @(Model.Tasks.Overdue > 0 ? "alert-stat" : "")" asp-action="AllTasks" asp-route-overdue="true"><b>@Model.Tasks.Overdue</b><span>@L["Overdue"]</span></a>
+    <div class="stat progress-stat">
+        <span>@L["Completion"] <b>@Model.Tasks.Percent%</b></span>
+        <progress max="100" value="@Model.Tasks.Percent">@Model.Tasks.Percent%</progress>
     </div>
-
-    <div class="admin-cards">
-        <div class="admin-card">
-            <h3>Users</h3>
-            <p>@ViewBag.UserCount</p>
-        </div>
-
-        <div class="admin-card">
-            <h3>Tasks</h3>
-            <p>@ViewBag.TaskCount</p>
-        </div>
-    </div>
-
-    <div class="admin-actions">
-        <a href="/Admin/Users">Manage Users</a>
-        <a href="/Admin/AllTasks">View All Tasks</a>
-    </div>
-</div>
-
+</section>
+<header class="page-head sub"><h2>@L["Recent activity"]</h2><a class="btn-quiet" asp-action="AuditLog">@L["Audit Log"]</a></header>
+<partial name="_AuditTable" model="Model.RecentActivity" />

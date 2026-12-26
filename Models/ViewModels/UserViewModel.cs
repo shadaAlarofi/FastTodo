@@ -1,10 +1,12 @@
-﻿namespace FastTodo.Models.ViewModels
+namespace FastTodo.Models.ViewModels
 {
+    /// <summary>ما يحتاجه جدول المستخدمين فقط، دون تمرير PasswordHash إلى الواجهة.</summary>
     public class UserViewModel
     {
-        public int UserId { get; set; }      // معرّف المستخدم
-        public string UserName { get; set; }  // اسم المستخدم
-        public string Email { get; set; }     // البريد الإلكتروني
-        public string Role { get; set; }      // الدور (User / Admin)
+        public int UserId { get; set; }
+        public string UserName { get; set; } = "";
+        public string Email { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public int TaskCount { get; set; }
     }
 }

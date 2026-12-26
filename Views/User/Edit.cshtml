@@ -1,37 +1,13 @@
-﻿@model FastTodo.Models.TaskItem
+@model TaskEditViewModel
 @{
-    Layout = "~/Views/Shared/UserLayout.cshtml";
+    ViewData["Title"] = "Edit Task";
 }
-
-
-
-<h2 class="task-details-title">Edit Task</h2>
-
-<form method="post">
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" asp-for="TaskId" />
-
-    <label>Title</label>
-    <input asp-for="Title" />
-
-    <label>Description</label>
-    <textarea asp-for="Description"></textarea>
-
-    <label>Status</label>
-    <select asp-for="Status" asp-items="Html.GetEnumSelectList<FastTodo.Models.Enums.TaskStatus>()"></select>
-
-    <label>Priority</label>
-    <select asp-for="Priority" asp-items="Html.GetEnumSelectList<FastTodo.Models.Enums.TaskPriority>()"></select>
-
-    <label>Due Date</label>
-    <input asp-for="DueDate" type="date" />
-
-    <button type="submit">Update</button>
+<form method="post" class="panel narrow">
+    <h1>@L["Edit Task"]</h1>
+    <partial name="_TaskFields" />
+    <partial name="_StatusField" />
+    <div class="form-actions">
+        <button class="btn-main">@L["Save"]</button>
+        <a class="btn-quiet" asp-action="Index">@L["Cancel"]</a>
+    </div>
 </form>
-
-
-
-
-
-

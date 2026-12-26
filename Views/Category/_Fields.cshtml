@@ -1,0 +1,15 @@
+@model Category
+<div class="field">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" autofocus />
+    <span asp-validation-for="Name" class="field-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" rows="3"></textarea>
+    <span asp-validation-for="Description" class="field-error"></span>
+</div>
+<div class="form-actions">
+    <button class="btn-main">@L["Save"]</button>
+    <a class="btn-quiet" asp-action="Index">@L["Cancel"]</a>
+</div>

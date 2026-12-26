@@ -1,0 +1,10 @@
+@model TaskEditViewModel
+<div class="field">
+    <label asp-for="Status"></label>
+    <select asp-for="Status">
+        @foreach (var s in Enum.GetValues<TaskStatus>())
+        {
+            <option value="@((int)s)" selected="@(s == Model.Status)">@L[s.ToString()]</option>
+        }
+    </select>
+</div>
