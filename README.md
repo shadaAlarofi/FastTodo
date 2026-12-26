@@ -30,6 +30,10 @@
 { "SeedAdmin": { "Password": "اكتب-كلمة-قوية" } }
 ```
 
+ثم اختر `http` من القائمة بجانب زر التشغيل الأخضر. خيار `https` يحتاج إلى الوثوق بشهادة التطوير المحلية (`dotnet dev-certs https --trust`)، وبدونها يظهر تحذير أمان بدل الصفحة.
+
+قد يتأخر LocalDB في أول تشغيل فتظهر رسالة `Unable to connect to web server`. انتظر سطر `Application started` في نافذة الطرفية، ثم افتح http://localhost:5053.
+
 ## الترقية من النسخة الأصلية
 
 اجعل اسم قاعدة البيانات في `appsettings.json` هو اسم قاعدتك الحالية، وخذ نسخة احتياطية، ثم شغّل `Update-Database` من Package Manager Console (أو `dotnet ef database update`)، أو نفّذ الملف `Database/SE341_Maintenance.sql`.
