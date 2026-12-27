@@ -1,6 +1,10 @@
-﻿@model IEnumerable<FastTodo.Models.TaskItem>
+﻿@using FastTodo.Models.Enums
+@using TaskStatus = FastTodo.Models.Enums.TaskStatus
+@model FastTodo.Models.ViewModels.TaskListViewModel
 @{
+    ViewData["Title"] = "My Tasks";
     Layout = "~/Views/Shared/UserLayout.cshtml";
+    var query = Model.Query;
 }
 
 
@@ -14,10 +18,81 @@
         </a>
     </div>
 
-    <div class="tasks-grid">
-        @foreach (var task in Model)
+    <!-- Counters -->
+    <div class="task-stats">
+        <a asp-action="Index" class="task-stat">
+            <b data-stat="total">@Model.Total</b> <span>All</span>
+        </a>
+        <a asp-action="Index" asp-route-status="Pending" class="task-stat">
+            <b data-stat="pending">@Model.Pending</b> <span>Pending</span>
+        </a>
+        <a asp-action="Index" asp-route-status="Completed" class="task-stat">
+            <b data-stat="completed">@Model.Completed</b> <span>Completed</span>
+        </a>
+        <a asp-action="Index" asp-route-overdue="true" class="task-stat @(Model.Overdue > 0 ? "has-overdue" : "")">
+            <b data-stat="overdue">@Model.Overdue</b> <span>Overdue</span>
+        </a>
+        <div class="task-stat task-progress">
+            <span>Completion <b data-stat="percent">@Model.Percent%</b></span>
+            <progress max="100" value="@Model.Percent">@Model.Percent%</progress>
+        </div>
+    </div>
+
+    <!-- Search, filters and sort -->
+    <form asp-action="Index" method="get" class="task-filters">
+        <input type="search" name="search" value="@query.Search"
+               placeholder="Search in title and description" aria-label="Search" />
+
+        <select name="status" aria-label="Status">
+            <option value="">All statuses</option>
+            @foreach (var status in Enum.GetValues<TaskStatus>())
+            {
+                <option value="@status" selected="@(status == query.Status)">@status</option>
+            }
+        </select>
+
+        <select name="priority" aria-label="Priority">
+            <option value="">All priorities</option>
+            @foreach (var priority in Enum.GetValues<TaskPriority>())
+            {
+                <option value="@priority" selected="@(priority == query.Priority)">@priority</option>
+            }
+        </select>
+
+        <select name="categoryId" aria-label="Category">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.CategoryId" selected="@(category.CategoryId == query.CategoryId)">@category.Name</option>
+            }
+        </select>
+
+        <select name="sort" aria-label="Sort">
+            <option value="due">Sort: due date</option>
+            <option value="priority" selected="@(query.Sort == "priority")">Sort: priority</option>
+            <option value="newest" selected="@(query.Sort == "newest")">Sort: newest</option>
+            <option value="title" selected="@(query.Sort == "title")">Sort: title</option>
+        </select>
+
+        <button type="submit">Apply</button>
+
+        @if (query.HasFilter)
         {
-            <div class="task-card">
+            <a asp-action="Index" class="task-filters-clear">Clear</a>
+        }
+    </form>
+
+    @if (Model.Tasks.Count == 0)
+    {
+        <p class="task-empty">@(query.HasFilter ? "No tasks match these filters." : "You have no tasks yet.")</p>
+    }
+
+    <div class="tasks-grid">
+        @foreach (var task in Model.Tasks)
+        {
+            var overdue = task.Status == TaskStatus.Pending && task.DueDate < DateTime.Today;
+
+            <div class="task-card @(overdue ? "task-late" : "")">
                 <div class="task-card-header">
                     <h4>@task.Title</h4>
 
@@ -30,6 +105,11 @@
                     <span class="priority-badge priority-@task.Priority.ToString().ToLower()">
                         @task.Priority Priority
                     </span>
+
+                    @if (overdue)
+                    {
+                        <span class="priority-badge task-late-badge">Overdue</span>
+                    }
                 </div>
 
                 <div class="task-card-actions">

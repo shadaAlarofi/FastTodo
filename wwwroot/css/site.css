@@ -1015,3 +1015,138 @@ a[href*="Edit"] {
         display: block;
     }
 
+/* ===== MY TASKS: COUNTERS, SEARCH AND FILTERS ===== */
+.task-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.6fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.task-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid #dfd8dd;
+    border-radius: 12px;
+    color: #665d64;
+    text-decoration: none;
+}
+
+    .task-stat > b {
+        font-size: 28px;
+        line-height: 1.2;
+        color: #241b22;
+    }
+
+a.task-stat:hover {
+    border-color: #714b67;
+    color: #241b22;
+}
+
+.task-stat.has-overdue > b {
+    color: #b3261e;
+}
+
+.task-progress {
+    gap: 8px;
+}
+
+    .task-progress b {
+        color: #241b22;
+    }
+
+    .task-progress progress {
+        width: 100%;
+        height: 12px;
+        border: none;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #e8e0e6;
+        appearance: none;
+    }
+
+        .task-progress progress::-webkit-progress-bar {
+            background: #e8e0e6;
+        }
+
+        .task-progress progress::-webkit-progress-value {
+            background: #017e84;
+        }
+
+        .task-progress progress::-moz-progress-bar {
+            background: #017e84;
+        }
+
+form.task-filters {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    max-width: none;
+    margin: 0 0 28px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+    .task-filters input,
+    .task-filters select {
+        flex: 1 1 150px;
+        width: auto;
+        height: 46px;
+        margin: 0;
+        padding: 0 12px;
+        border: 1px solid #b9aeb6;
+        color: #241b22;
+    }
+
+    .task-filters input {
+        flex: 2 1 260px;
+    }
+
+    .task-filters button {
+        width: auto;
+        height: 46px;
+        padding: 0 24px;
+        background: #017e84;
+    }
+
+        .task-filters button:hover {
+            background: #026368;
+        }
+
+.task-filters-clear {
+    padding: 0 8px;
+    color: #65435c;
+    font-weight: 600;
+}
+
+.task-empty {
+    padding: 40px 0;
+    text-align: center;
+    color: #665d64;
+}
+
+.task-late {
+    border: 1px solid #d98a85;
+}
+
+.task-late-badge {
+    background: #b3261e;
+    color: #ffffff;
+}
+
+@media (max-width: 900px) {
+    .task-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .task-progress {
+        grid-column: 1 / -1;
+    }
+}

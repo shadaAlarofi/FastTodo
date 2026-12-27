@@ -1,5 +1,6 @@
 ﻿using FastTodo.Models;
 using FastTodo.Models.Enums;
+using FastTodo.Models.ViewModels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -31,17 +32,30 @@ public class UserController : Controller
     // ================================
     //      INDEX - Your Tasks
     // ================================
-    public IActionResult Index()
+    public IActionResult Index(TaskQuery query)
     {
         var userId = HttpContext.Session.GetInt32("UserId");
         if (userId == null)
             return RedirectToAction("Login", "Home");
 
-        var tasks = _context.Tasks
-            .Where(t => t.UserId == userId.Value)
-            .ToList();
+        var mine = _context.Tasks.Where(t => t.UserId == userId.Value);
+        var today = DateTime.Today;
 
-        return View(tasks);
+        return View(new TaskListViewModel
+        {
+            Query = query,
+            Tasks = query.Apply(mine).ToList(),
+            Categories = _context.Categories
+                .Where(c => c.UserId == userId.Value)
+                .OrderBy(c => c.Name)
+                .ToList(),
+
+            // The counters always cover all of the user's tasks, not the filtered ones
+            Total = mine.Count(),
+            Pending = mine.Count(t => t.Status == TaskStatus.Pending),
+            Completed = mine.Count(t => t.Status == TaskStatus.Completed),
+            Overdue = mine.Count(t => t.Status == TaskStatus.Pending && t.DueDate < today)
+        });
     }
 
     // ================================
@@ -260,15 +274,7 @@ public class UserController : Controller
     // ================================
     public IActionResult Filter(TaskStatus status)
     {
-        var userId = HttpContext.Session.GetInt32("UserId");
-        if (userId == null)
-            return RedirectToAction("Login", "Home");
-
-        var tasks = _context.Tasks
-            .Where(t => t.UserId == userId.Value && t.Status == status)
-            .ToList();
-
-        return View("Index", tasks);
+        return RedirectToAction("Index", new { status });
     }
 
     // ================================
